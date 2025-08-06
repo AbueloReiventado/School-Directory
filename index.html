@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snapology Miami Beach – School Directory</title>
+    <style>
+        /* Snapology Color Palette: Green, Orange, White */
+        :root {
+            --snapology-green: #2E8B57;
+            --snapology-orange: #FF6B35;
+            --snapology-white: #FFFFFF;
+            --light-gray: #F8F9FA;
+            --dark-gray: #495057;
+            --border-color: #DEE2E6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-gray);
+            background-color: var(--light-gray);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--snapology-green), var(--snapology-orange));
+            color: var(--snapology-white);
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            background: var(--snapology-white);
+            border: 2px solid var(--snapology-green);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .status-loading {
+            color: var(--snapology-orange);
+            font-weight: bold;
+        }
+
+        .status-success {
+            color: var(--snapology-green);
+            font-weight: bold;
+        }
+
+        .status-error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* Load Data Button */
+        .load-data-section {
+            background: var(--snapology-white);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px dashed var(--snapology-orange);
+        }
+
+        .load-btn {
+            background: var(--snapology-orange);
+            color: var(--snapology-white);
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .load-btn:hover {
+            background: #e55a2b;
+        }
+
+        /* Overview Stats */
+        .overview {
+            background: var(--snapology-white);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .overview h2 {
+            color: var(--snapology-green);
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--snapology-green), var(--snapology-orange));
+            color: var(--snapology-white);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        /* ZIP Code Table */
+        .zip-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .zip-table th,
+        .zip-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .zip-table th {
+            background: var(--snapology-green);
+            color: var(--snapology-white);
+            font-weight: bold;
+        }
+
+        .zip-table tr:hover {
+            background: var(--light-gray);
+        }
+
+        /* Controls */
+        .controls {
+            background: var(--snapology-white);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .controls h3 {
+            color: var(--snapology-green);
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--dark-gray);
+        }
+
+        .form-group select,
+        .form-group input {
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--snapology-orange);
+        }
+
+        /* School Cards */
+        .schools-container {
+            background: var(--snapology-white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .schools-container h3 {
+            color: var(--snapology-green);
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .school-card {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .school-card:hover {
+            border-color: var(--snapology-orange);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .school-header {
+            background: var(--light-gray);
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .school-header:hover {
+            background: #e9ecef;
+        }
+
+        .school-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--snapology-green);
+        }
+
+        .school-type {
+            background: var(--snapology-orange);
+            color: var(--snapology-white);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .school-details {
+            display: none;
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .school-details.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detail-section h4 {
+            color: var(--snapology-green);
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--snapology-orange);
+            padding-bottom: 5px;
+        }
+
+        .detail-item {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .detail-item strong {
+            color: var(--dark-gray);
+            font-weight: bold;
+        }
+
+        .detail-item a {
+            color: var(--snapology-orange);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .detail-item a:hover {
+            text-decoration: underline;
+        }
+
+        .strategic-notes {
+            grid-column: 1 / -1;
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-left: 4px solid var(--snapology-orange);
+        }
+
+        /* Instructions */
+        .instructions {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid var(--snapology-green);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .instructions h3 {
+            color: var(--snapology-green);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .stat-number {
+                font-size: 2em;
+            }
+
+            .zip-table {
+                font-size: 0.9em;
+            }
+
+            .zip-table th,
+            .zip-table td {
+                padding: 8px;
+            }
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Results counter */
+        .results-counter {
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--snapology-green);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Snapology Miami Beach</h1>
+            <p>School Directory - Partnership Opportunities</p>
+        </div>
+
+        <!-- Status Indicator -->
+        <div class="status-indicator">
+            <div id="status-message" class="status-loading">Initializing school directory...</div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>📋 How to Use This Directory</h3>
+            <ul>
+                <li><strong>Automatic Loading:</strong> This directory automatically loads data from schools_data.csv</li>
+                <li><strong>To Update Data:</strong> Replace schools_data.csv file and refresh this page</li>
+                <li><strong>Manual Update:</strong> Use the 'Load School Data' button below if needed</li>
+                <li><strong>School Details:</strong> Click on any school name to view complete information</li>
+                <li><strong>Filters:</strong> Use ZIP code and type filters to narrow your search</li>
+                <li><strong>Search:</strong> Type in the search box for instant results</li>
+            </ul>
+        </div>
+
+        <!-- Load Data Section -->
+        <div class="load-data-section">
+            <h3>📁 Data Management</h3>
+            <p>Load or update school data from CSV file</p>
+            <br>
+            <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+            <button id="load-data-btn" class="load-btn">Load School Data</button>
+        </div>
+
+        <!-- Overview Stats -->
+        <div class="overview">
+            <h2>📊 Directory Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span id="total-schools" class="stat-number">0</span>
+                    <span class="stat-label">Total Schools</span>
+                </div>
+                <div class="stat-card">
+                    <span id="public-schools" class="stat-number">0</span>
+                    <span class="stat-label">Public Schools</span>
+                </div>
+                <div class="stat-card">
+                    <span id="private-schools" class="stat-number">0</span>
+                    <span class="stat-label">Private Schools</span>
+                </div>
+                <div class="stat-card">
+                    <span id="charter-schools" class="stat-number">0</span>
+                    <span class="stat-label">Charter Schools</span>
+                </div>
+                <div class="stat-card">
+                    <span id="with-websites" class="stat-number">0</span>
+                    <span class="stat-label">With Websites</span>
+                </div>
+                <div class="stat-card">
+                    <span id="with-contact-email" class="stat-number">0</span>
+                    <span class="stat-label">With Contact Email</span>
+                </div>
+            </div>
+            
+            <!-- ZIP Code Summary Table -->
+            <h3 style="color: var(--snapology-green); font-weight: bold; margin-bottom: 15px;">🗺️ ZIP Code Distribution</h3>
+            <table class="zip-table">
+                <thead>
+                    <tr>
+                        <th>ZIP Code</th>
+                        <th>Area Description</th>
+                        <th>School Count</th>
+                        <th>Density</th>
+                    </tr>
+                </thead>
+                <tbody id="zip-table-body">
+                    <!-- ZIP data will be populated here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <h3>🔍 Search and Filter Options</h3>
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="zip-filter">Filter by ZIP Code:</label>
+                    <select id="zip-filter">
+                        <option value="">All ZIP Codes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="type-filter">Filter by School Type:</label>
+                    <select id="type-filter">
+                        <option value="">All Types</option>
+                        <option value="Public">Public Schools</option>
+                        <option value="Private">Private Schools</option>
+                        <option value="Charter">Charter Schools</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="search-input">Search Schools:</label>
+                    <input type="text" id="search-input" placeholder="Search by name or address...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Schools Container -->
+        <div class="schools-container">
+            <h3>🏫 School Directory</h3>
+            <div id="results-counter" class="results-counter">No schools loaded yet</div>
+            <div id="schools-list">
+                <!-- School cards will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script>
+        // Global variables
+        let allSchools = [];
+        let filteredSchools = [];
+
+        // ZIP code area descriptions
+        const zipCodeDescriptions = {
+            '33101': 'Downtown Miami - Commercial/Residential',
+            '33102': 'Government/Arts District',
+            '33109': 'South Beach - Tourist/Residential',
+            '33119': 'Mid-Beach - Residential',
+            '33139': 'South Beach - Commercial/Tourist',
+            '33140': 'North Beach - Residential',
+            '33141': 'Bay Harbor - Residential/Commercial',
+            '33154': 'North Miami Beach - Residential',
+            '33160': 'Sunny Isles - High-rise Residential',
+            '33161': 'North Miami Beach - Mixed Use',
+            '33162': 'Aventura - Upscale Residential',
+            '33180': 'North Miami Beach - Residential',
+            '33181': 'North Miami Beach - Mixed Use',
+            '33239': 'Fisher Island - Exclusive Residential'
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Snapology School Directory Initialized');
+            updateStatus('Attempting to load schools_data.csv automatically...', 'loading');
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Try to load CSV automatically
+            loadCSVAutomatically();
+        });
+
+        function setupEventListeners() {
+            // Load data button
+            document.getElementById('load-data-btn').addEventListener('click', function() {
+                document.getElementById('csv-file-input').click();
+            });
+
+            // File input change
+            document.getElementById('csv-file-input').addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    loadCSVFile(e.target.files[0]);
+                }
+            });
+
+            // Filter and search listeners
+            document.getElementById('zip-filter').addEventListener('change', filterSchools);
+            document.getElementById('type-filter').addEventListener('change', filterSchools);
+            document.getElementById('search-input').addEventListener('input', filterSchools);
+        }
+
+        function loadCSVAutomatically() {
+            fetch('./schools_data.csv')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('CSV file not found');
+                    }
+                    return response.text();
+                })
+                .then(csvText => {
+                    console.log('✅ CSV file loaded automatically');
+                    parseCSVData(csvText);
+                    updateStatus('Data loaded successfully from schools_data.csv', 'success');
+                })
+                .catch(error => {
+                    console.log('⚠️ Automatic CSV loading failed:', error.message);
+                    updateStatus('Automatic loading failed. Please use "Load School Data" button to upload CSV file.', 'error');
+                });
+        }
+
+        function loadCSVFile(file) {
+            updateStatus('Loading CSV file...', 'loading');
+            
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                dynamicTyping: false,
+                delimitersToGuess: [',', ';', '|', '\t'],
+                complete: function(results) {
+                    console.log('📄 CSV parsing completed');
+                    console.log('Raw parse results:', results);
+                    
+                    if (results.errors.length > 0) {
+                        console.warn('⚠️ CSV parsing warnings:', results.errors);
+                    }
+                    
+                    parseCSVData(results.data);
+                    updateStatus('Data loaded successfully', 'success');
+                },
+                error: function(error) {
+                    console.error('❌ CSV parsing error:', error);
+                    updateStatus('Error loading CSV file: ' + error.message, 'error');
+                }
+            });
+        }
+
+        function parseCSVData(data) {
+            // If data is string (from fetch), parse it
+            if (typeof data === 'string') {
+                Papa.parse(data, {
+                    header: true,
+                    skipEmptyLines: true,
+                    dynamicTyping: false,
+                    delimitersToGuess: [',', ';', '|', '\t'],
+                    complete: function(results) {
+                        processSchoolData(results.data);
+                    }
+                });
+            } else {
+                // Data is already parsed
+                processSchoolData(data);
+            }
+        }
+
+        function processSchoolData(rawData) {
+            console.log('🔍 Processing school data...');
+            console.log('Total CSV rows found:', rawData.length);
+
+            allSchools = [];
+            let validCount = 0;
+
+            rawData.forEach((row, index) => {
+                // Skip empty rows
+                if (!row['School Name'] || row['School Name'].trim() === '') {
+                    return;
+                }
+
+                // Clean and process the school data
+                const school = {
+                    name: cleanString(row['School Name']),
+                    type: cleanString(row['Type'] || ''),
+                    address: cleanString(row['Address'] || ''),
+                    zipCode: cleanString(row['ZIP Code'] || ''),
+                    phone: cleanString(row['Phone'] || ''),
+                    website: cleanString(row['Website'] || ''),
+                    institutionalEmail: cleanString(row['Institutional Email'] || ''),
+                    gradeLevels: cleanString(row['Grade Levels'] || ''),
+                    contactName: cleanString(row['Contact Name'] || ''),
+                    contactTitle: cleanString(row['Contact Title'] || ''),
+                    contactEmail: cleanString(row['Contact Email'] || ''),
+                    strategicNotes: cleanString(row['Strategic Notes for SMB'] || row['Strategic Notes'] || '')
+                };
+
+                // Classify school type
+                school.classifiedType = classifySchoolType(school.type, school.institutionalEmail);
+
+                allSchools.push(school);
+                validCount++;
+            });
+
+            console.log('✅ Valid schools processed:', validCount);
+            console.log('📊 Schools by type:', getSchoolCountsByType());
+
+            // Validate data integrity
+            if (validCount !== rawData.length) {
+                console.warn('⚠️ Data integrity warning: Processed count does not match CSV rows');
+            }
+
+            // Update the interface
+            updateOverviewStats();
+            updateZipCodeTable();
+            populateFilters();
+            displaySchools(allSchools);
+
+            console.log('🎉 School directory loaded successfully!');
+        }
+
+        function cleanString(str) {
+            if (!str) return '';
+            return str.toString().trim();
+        }
+
+        function classifySchoolType(type, email) {
+            if (!type) return 'Unknown';
+
+            const typeUpper = type.toUpperCase();
+            const emailLower = email ? email.toLowerCase() : '';
+
+            // Charter schools
+            if (typeUpper.includes('CHARTER')) {
+                return 'Charter';
+            }
+
+            // Public schools
+            if (typeUpper.includes('PUBLIC') || emailLower.includes('dadeschools.net') || emailLower.includes('.edu')) {
+                return 'Public';
+            }
+
+            // Private schools
+            if (typeUpper.includes('PRIVATE') || 
+                typeUpper.includes('CATHOLIC') || 
+                typeUpper.includes('CHRISTIAN') || 
+                typeUpper.includes('JEWISH') || 
+                typeUpper.includes('MONTESSORI') || 
+                typeUpper.includes('PRESCHOOL') || 
+                typeUpper.includes('DAYCARE') || 
+                typeUpper.includes('EARLY CHILDHOOD')) {
+                return 'Private';
+            }
+
+            // Default classification
+            return 'Private'; // Assume private if unclear
+        }
+
+        function getSchoolCountsByType() {
+            const counts = {
+                Public: 0,
+                Private: 0,
+                Charter: 0,
+                Unknown: 0
+            };
+
+            allSchools.forEach(school => {
+                counts[school.classifiedType] = (counts[school.classifiedType] || 0) + 1;
+            });
+
+            return counts;
+        }
+
+        function updateOverviewStats() {
+            const counts = getSchoolCountsByType();
+            const totalSchools = allSchools.length;
+            const withWebsites = allSchools.filter(s => s.website && s.website !== '').length;
+            const withContactEmail = allSchools.filter(s => s.contactEmail && s.contactEmail !== '').length;
+
+            // Update stat cards
+            document.getElementById('total-schools').textContent = totalSchools;
+            document.getElementById('public-schools').textContent = counts.Public || 0;
+            document.getElementById('private-schools').textContent = counts.Private || 0;
+            document.getElementById('charter-schools').textContent = counts.Charter || 0;
+            document.getElementById('with-websites').textContent = withWebsites;
+            document.getElementById('with-contact-email').textContent = withContactEmail;
+
+            // Validation check
+            const typeSum = (counts.Public || 0) + (counts.Private || 0) + (counts.Charter || 0);
+            if (typeSum !== totalSchools) {
+                console.warn('⚠️ Statistics validation warning: Type sum does not equal total schools');
+                console.log('Type sum:', typeSum, 'Total schools:', totalSchools);
+            } else {
+                console.log('✅ Statistics validation passed');
+            }
+        }
+
+        function updateZipCodeTable() {
+            const zipCounts = {};
+            
+            allSchools.forEach(school => {
+                if (school.zipCode) {
+                    zipCounts[school.zipCode] = (zipCounts[school.zipCode] || 0) + 1;
+                }
+            });
+
+            const tbody = document.getElementById('zip-table-body');
+            tbody.innerHTML = '';
+
+            // Sort ZIP codes
+            const sortedZips = Object.keys(zipCounts).sort();
+
+            sortedZips.forEach(zip => {
+                const row = document.createElement('tr');
+                const description = zipCodeDescriptions[zip] || 'Mixed Use Area';
+                const count = zipCounts[zip];
+                const density = count > 10 ? 'High' : count > 5 ? 'Medium' : 'Low';
+
+                row.innerHTML = `
+                    <td><strong>${zip}</strong></td>
+                    <td>${description}</td>
+                    <td><strong>${count}</strong></td>
+                    <td>${density}</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function populateFilters() {
+            // Populate ZIP code filter
+            const zipFilter = document.getElementById('zip-filter');
+            const zipCodes = [...new Set(allSchools.map(s => s.zipCode).filter(z => z))].sort();
+
+            zipFilter.innerHTML = '<option value="">All ZIP Codes</option>';
+            zipCodes.forEach(zip => {
+                const option = document.createElement('option');
+                option.value = zip;
+                option.textContent = zip;
+                zipFilter.appendChild(option);
+            });
+        }
+
+        function displaySchools(schools) {
+            filteredSchools = schools;
+            const container = document.getElementById('schools-list');
+            const counter = document.getElementById('results-counter');
+
+            counter.textContent = `Showing ${schools.length} schools`;
+
+            if (schools.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--dark-gray); padding: 40px;">No schools match your current filters.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+
+            schools.forEach((school, index) => {
+                const schoolCard = createSchoolCard(school, index);
+                container.appendChild(schoolCard);
+            });
+        }
+
+        function createSchoolCard(school, index) {
+            const card = document.createElement('div');
+            card.className = 'school-card';
+
+            const header = document.createElement('div');
+            header.className = 'school-header';
+            header.innerHTML = `
+                <span class="school-name">${school.name}</span>
+                <span class="school-type">${school.classifiedType}</span>
+            `;
+
+            const details = document.createElement('div');
+            details.className = 'school-details';
+            details.id = `details-${index}`;
+
+            const detailsHTML = `
+                <div class="detail-grid">
+                    <div class="detail-section">
+                        <h4>📍 School Information</h4>
+                        <div class="detail-item"><strong>Type:</strong> ${school.type}</div>
+                        <div class="detail-item"><strong>Address:</strong> ${school.address}</div>
+                        <div class="detail-item"><strong>ZIP Code:</strong> ${school.zipCode}</div>
+                        <div class="detail-item"><strong>Phone:</strong> ${school.phone}</div>
+                        <div class="detail-item"><strong>Grade Levels:</strong> ${school.gradeLevels}</div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>📧 Contact Information</h4>
+                        <div class="detail-item"><strong>Contact Name:</strong> ${school.contactName}</div>
+                        <div class="detail-item"><strong>Contact Title:</strong> ${school.contactTitle}</div>
+                        <div class="detail-item"><strong>Contact Email:</strong> ${school.contactEmail ? `<a href="mailto:${school.contactEmail}">${school.contactEmail}</a>` : 'Not available'}</div>
+                        <div class="detail-item"><strong>Website:</strong> ${school.website ? `<a href="${school.website}" target="_blank">${school.website}</a>` : 'Not available'}</div>
+                        <div class="detail-item"><strong>Institution Email:</strong> ${school.institutionalEmail ? `<a href="mailto:${school.institutionalEmail}">${school.institutionalEmail}</a>` : 'Not available'}</div>
+                    </div>
+                </div>
+                ${school.strategicNotes ? `
+                    <div class="strategic-notes">
+                        <h4>📝 Strategic Notes</h4>
+                        <p>${school.strategicNotes}</p>
+                    </div>
+                ` : ''}
+            `;
+
+            details.innerHTML = detailsHTML;
+
+            // Add click event to header
+            header.addEventListener('click', function() {
+                const isActive = details.classList.contains('active');
+                
+                // Close all other details
+                document.querySelectorAll('.school-details.active').forEach(detail => {
+                    detail.classList.remove('active');
+                });
+
+                // Toggle current details
+                if (!isActive) {
+                    details.classList.add('active');
+                }
+            });
+
+            card.appendChild(header);
+            card.appendChild(details);
+
+            return card;
+        }
+
+        function filterSchools() {
+            const zipFilter = document.getElementById('zip-filter').value;
+            const typeFilter = document.getElementById('type-filter').value;
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+
+            let filtered = allSchools.filter(school => {
+                // ZIP filter
+                if (zipFilter && school.zipCode !== zipFilter) return false;
+
+                // Type filter
+                if (typeFilter && school.classifiedType !== typeFilter) return false;
+
+                // Search filter
+                if (searchTerm) {
+                    const searchText = (
+                        school.name + ' ' +
+                        school.address + ' ' +
+                        school.type + ' ' +
+                        school.gradeLevels
+                    ).toLowerCase();
+                    
+                    if (!searchText.includes(searchTerm)) return false;
+                }
+
+                return true;
+            });
+
+            displaySchools(filtered);
+        }
+
+        function updateStatus(message, type) {
+            const statusElement = document.getElementById('status-message');
+            statusElement.textContent = message;
+            statusElement.className = `status-${type}`;
+        }
+
+        // Add some sample data for testing if CSV fails to load
+        function loadSampleData() {
+            console.log('Loading sample data for demonstration...');
+            
+            // This would be replaced by your actual CSV data
+            const sampleData = [];
+            
+            processSchoolData(sampleData);
+        }
+    </script>
+</body>
+</html>
